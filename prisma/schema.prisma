@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id     String  @id @default(cuid())
+  name   String
+  stores Store[]
+  users  User[]
+}
+
+model User {
+  id             String       @id @default(cuid())
+  email          String       @unique
+  passwordHash   String
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+}
+
+model Store {
+  id             String       @id @default(cuid())
+  name           String
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  dailyStats     DailyStat[]
+}
+
+model DailyStat {
+  id               String   @id @default(cuid())
+  storeId          String
+  store            Store    @relation(fields: [storeId], references: [id])
+  date             DateTime @db.Date
+  sales            Decimal  @db.Decimal(10, 2)
+  salesTarget      Decimal  @db.Decimal(10, 2)
+  activations      Int
+  upgrades         Int
+  accessoryRevenue Decimal  @db.Decimal(10, 2)
+  laborHours       Decimal  @db.Decimal(6, 2)
+
+  @@unique([storeId, date])
+}
