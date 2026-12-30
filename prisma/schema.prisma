@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -8,10 +9,11 @@ datasource db {
 }
 
 model Organization {
-  id     String  @id @default(cuid())
-  name   String
-  stores Store[]
-  users  User[]
+  id            String        @id @default(cuid())
+  name          String
+  stores        Store[]
+  users         User[]
+  importBatches ImportBatch[]
 }
 
 model User {
@@ -23,17 +25,19 @@ model User {
 }
 
 model Store {
-  id             String       @id @default(cuid())
+  id             String               @id @default(cuid())
   name           String
   organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id])
+
   dailyStats     DailyStat[]
+  organization   Organization         @relation(fields: [organizationId], references: [id])
+  importRows     ImportRow[]
+  baselines      DailyStatBaseline[]
 }
 
 model DailyStat {
   id               String   @id @default(cuid())
   storeId          String
-  store            Store    @relation(fields: [storeId], references: [id])
   date             DateTime @db.Date
   sales            Decimal  @db.Decimal(10, 2)
   salesTarget      Decimal  @db.Decimal(10, 2)
@@ -42,5 +46,54 @@ model DailyStat {
   accessoryRevenue Decimal  @db.Decimal(10, 2)
   laborHours       Decimal  @db.Decimal(6, 2)
 
+  store            Store    @relation(fields: [storeId], references: [id])
+
   @@unique([storeId, date])
+}
+
+model ImportBatch {
+  id             String       @id @default(cuid())
+  organizationId String
+  filename       String
+  importedAt     DateTime     @default(now())
+  rowCount       Int
+
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  rows           ImportRow[]
+
+  @@index([organizationId, importedAt])
+}
+
+model ImportRow {
+  id               String      @id @default(cuid())
+  batchId          String
+  storeId          String
+  date             DateTime    @db.Date
+  sales            Decimal     @db.Decimal(10, 2)
+  salesTarget      Decimal     @db.Decimal(10, 2)
+  activations      Int
+  upgrades         Int
+  accessoryRevenue Decimal     @db.Decimal(10, 2)
+  laborHours       Decimal     @db.Decimal(6, 2)
+
+  batch            ImportBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  store            Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@unique([batchId, storeId, date])
+  @@index([storeId, date])
+}
+
+model DailyStatBaseline {
+  storeId          String
+  date             DateTime @db.Date
+  sales            Decimal  @db.Decimal(10, 2)
+  salesTarget      Decimal  @db.Decimal(10, 2)
+  activations      Int
+  upgrades         Int
+  accessoryRevenue Decimal  @db.Decimal(10, 2)
+  laborHours       Decimal  @db.Decimal(6, 2)
+
+  store            Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@id([storeId, date])
 }

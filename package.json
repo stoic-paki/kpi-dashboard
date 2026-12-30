@@ -2,13 +2,13 @@
   "name": "kpi-dashboard",
   "version": "0.1.0",
   "private": true,
-"scripts": {
-  "dev": "next dev",
-  "build": "prisma generate && next build",
-  "start": "next start",
-  "lint": "eslint",
-  "postinstall": "prisma generate"
-},
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "lint": "eslint",
+    "postinstall": "prisma generate"
+  },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
   },
@@ -17,7 +17,6 @@
     "bcryptjs": "^3.0.3",
     "jose": "^6.3.1",
     "next": "16.5.1",
-    "prisma": "^6.12.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "recharts": "^3.11.3"
@@ -31,6 +30,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "prisma": "^6.19.3",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
     "typescript": "^5"

@@ -1,5 +1,6 @@
 "use client";
 import UploadCsv from "@/components/UploadCsv";
+import ImportHistory from "@/components/ImportHistory";
 import { useEffect, useMemo, useState } from "react";
 import {
   Area,
@@ -49,7 +50,7 @@ const ACCENTS = [
   { id: "amber", color: "#f59e0b" },
   { id: "rose", color: "#f43f5e" },
 ];
-const RANGES = [7, 14, 30];
+const RANGES = [7, 14, 30, 90];
 const PALETTE = ["#10b981", "#3b82f6", "#f59e0b", "#ec4899", "#8b5cf6"];
 
 const money = (n: number) =>
@@ -196,7 +197,7 @@ export default function Dashboard({
       const a = localStorage.getItem("kpi-accent");
       if (m === "light" || m === "dark") setMode(m);
       if (a && ACCENTS.some((x) => x.id === a)) setAccent(a);
-    } catch {}
+    } catch { }
   }, []);
 
   useEffect(() => {
@@ -205,7 +206,7 @@ export default function Dashboard({
     try {
       localStorage.setItem("kpi-mode", mode);
       localStorage.setItem("kpi-accent", accent);
-    } catch {}
+    } catch { }
   }, [mode, accent]);
 
   const allDates = useMemo(
@@ -379,6 +380,29 @@ export default function Dashboard({
           </div>
         </div>
       </header>
+
+      <ImportHistory />
+
+      {/* Empty state for a brand new account */}
+      {stats.length === 0 && (
+        <section className="card text-center">
+          <h2 className="text-lg font-semibold">No data yet</h2>
+          <p className="muted mx-auto mt-1 max-w-md text-sm">
+            Upload a CSV to fill your dashboard. Use the Template button above to see the
+            format.
+          </p>
+        </section>
+      )}
+
+      <p className="muted text-xs">
+        Loaded rows: {stats.length} |
+        Unique dates: {allDates.length} |
+        Selected range: {range} days |
+        Showing: {daily.length} days |
+        From: {allDates.slice(-range)[0] ?? "none"} |
+        To: {allDates.at(-1) ?? "none"} |
+        Sales: {money(now.sales)}
+      </p>
 
       {/* KPI cards with interactive sparklines + Low/High range */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

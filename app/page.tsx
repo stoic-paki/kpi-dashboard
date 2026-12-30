@@ -1,3 +1,4 @@
+
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
@@ -12,16 +13,23 @@ export default async function Home() {
   const org = await prisma.organization.findUnique({
     where: { id: session.orgId },
   });
+
   if (!org) redirect("/login");
 
-  const since = new Date();
-  since.setUTCHours(0, 0, 0, 0);
-  since.setUTCDate(since.getUTCDate() - 29);
-
+  // Fetch ALL available records for this organization.
+  // The Dashboard component handles 7d, 14d, 30d and 90d filtering.
   const rows = await prisma.dailyStat.findMany({
-    where: { store: { organizationId: org.id }, date: { gte: since } },
-    include: { store: true },
-    orderBy: { date: "asc" },
+    where: {
+      store: {
+        organizationId: org.id,
+      },
+    },
+    include: {
+      store: true,
+    },
+    orderBy: {
+      date: "asc",
+    },
   });
 
   const stats = rows.map((r) => ({
